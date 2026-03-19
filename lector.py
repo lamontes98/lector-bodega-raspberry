@@ -7,9 +7,6 @@ import time
 from picamera2 import Picamera2
 from openpyxl import Workbook, load_workbook
 
-# ==========================================================
-# 1. CONFIGURACIÓN DE RUTAS
-# ==========================================================
 BASE_DIR = "/home/ingceeas/Documents/lector barras"
 JSON_FILE = os.path.join(BASE_DIR, "credenciales.json")
 LOCAL_PHOTOS_BASE = os.path.join(BASE_DIR, "fotos_productos")
@@ -19,19 +16,12 @@ RUTA_USB_EXCEL = os.path.join(USB_PATH, "respaldo_inventario.xlsx")
 
 SHEET_NAME = "Inventario_Bodega" 
 
-# ==========================================================
-# 2. FUNCIONES DE APOYO
-# ==========================================================
-
 def conectar_google():
-    """Conecta a Google y pone títulos si la hoja está vacía"""
     try:
         scope = ["https://spreadsheets.google.com/feeds", 'https://www.googleapis.com/auth/drive']
         creds = ServiceAccountCredentials.from_json_keyfile_name(JSON_FILE, scope)
         client = gspread.authorize(creds)
         hoja = client.open(SHEET_NAME).sheet1
-        
-        # Si la celda A1 está vacía, ponemos los títulos
         if not hoja.acell('A1').value:
             titulos = ["Fecha", "Hora", "Codigo", "Nombre_Foto"]
             hoja.insert_row(titulos, 1)
@@ -90,10 +80,6 @@ def guardar_en_excel_usb(datos):
         print(f"  -> [!] ERROR EXCEL USB: {e}")
         return False
 
-# ==========================================================
-# 3. FUNCIÓN PRINCIPAL
-# ==========================================================
-
 def registrar_producto(codigo, hoja_google):
     ahora = datetime.datetime.now()
     fecha = ahora.strftime('%d/%m/%Y')
@@ -115,11 +101,6 @@ def registrar_producto(codigo, hoja_google):
             print(f"  -> [!] Error Google: {e}")
     else:
         print("  -> Salteando Google (Sin conexión activa).")
-
-# ==========================================================
-# 4. INICIO
-# ==========================================================
-
 print("\n" + "="*45)
 print("  SISTEMA DE BODEGA - TÍTULOS ACTIVOS")
 print("="*45)
